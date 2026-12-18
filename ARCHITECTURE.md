@@ -33,7 +33,7 @@ flowchart LR
     end
 
     subgraph serve["Serving"]
-        api["API<br/>Kotlin / Micronaut"]
+        api["API<br/>FastAPI"]
         ui["dashboard<br/>React"]
     end
 
@@ -73,15 +73,17 @@ Checked items exist in this repo today.
       unknown device types go to `telemetry.deadletter` with `reason`, error and source offset headers
 - [x] Tests for the envelope and every payload model, the bridge, both dead-letter paths and the
       idempotent insert (`tests/`)
+- [x] GitHub Actions CI: ruff lint, and pytest on Python 3.12 and 3.13 against a Postgres 16
+      service container, so the Postgres tests run rather than skip (`.github/workflows/ci.yml`)
+- [ ] FastAPI API over Postgres: fleet (sites, device counts by type), device (registry row,
+      last seen) and telemetry (time-range queries by device, site and type) endpoints
+- [ ] React dashboard against that API
+- [ ] Observability: Prometheus metrics, Grafana dashboards, OpenTelemetry traces
 - [ ] Device registry: today `devices` is filled from whatever reports in; a registry adds
       provisioning, the expected fleet per site, and detection of devices that go quiet
 - [ ] SPC-style alert rules over the stream, e.g. a refrigeration temperature drifting out of
       its control limits, a reader that stops seeing tags, a button pressed with no response
-- [ ] Kotlin / Micronaut API over Postgres
-- [ ] React dashboard
-- [ ] Observability: Prometheus metrics, OpenTelemetry traces, Grafana dashboards
 - [ ] Kubernetes manifests, run on kind
-- [ ] GitHub Actions CI (tests, lint, image build)
 - [ ] Terraform
 
 ## Invariants

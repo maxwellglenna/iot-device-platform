@@ -46,6 +46,8 @@ def pg_available():
     try:
         psycopg.connect(DATABASE_URL, connect_timeout=3).close()
     except psycopg.OperationalError as e:
+        if os.environ.get("REQUIRE_POSTGRES") == "1":  # set in CI
+            pytest.fail(f"Postgres not reachable and REQUIRE_POSTGRES=1: {e}")
         pytest.skip(f"Postgres not reachable: {e}")
 
 

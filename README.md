@@ -1,5 +1,7 @@
 # IoT telemetry pipeline
 
+[![CI](https://github.com/maxwellglenna/iot-device-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maxwellglenna/iot-device-platform/actions/workflows/ci.yml)
+
 A small, readable telemetry pipeline for a facility device fleet: temperature sensors in refrigeration units, RFID readers doing inventory reads, call buttons for assistance requests, and a gateway per site sending heartbeats. A simulator publishes a mixed fleet across several sites over MQTT. A bridge forwards each message into Kafka, keyed by `device_id` so one device's readings stay in order. An ingest consumer reads Kafka with a consumer group, validates the common envelope and then the per-type payload (pydantic), and writes to Postgres with the payload as JSONB. Ingestion is idempotent: every message carries a per-device monotonic `seq`, `(device_id, seq)` is unique in the database, and redelivered or duplicated messages (MQTT QoS 1 and Kafka consumer groups are both at-least-once) are dropped and counted, not raised as errors. Messages that fail validation, or name a device type the pipeline doesn't know, go to a dead-letter topic instead of being lost.
 
 The planned platform around this pipeline is in [ARCHITECTURE.md](ARCHITECTURE.md).

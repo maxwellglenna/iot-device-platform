@@ -88,7 +88,11 @@ class RfidReader(Device):
     def emit(self, now):
         self.due_at = now + random.uniform(3, 8)
         return [
-            {"tag_id": random.choice(self.tags), "rssi": round(random.uniform(-75, -40), 1), "antenna": random.randint(1, 4)}
+            {
+                "tag_id": random.choice(self.tags),
+                "rssi": round(random.uniform(-75, -40), 1),
+                "antenna": random.randint(1, 4),
+            }
             for _ in range(random.randint(3, 10))
         ]
 
@@ -120,7 +124,9 @@ class Gateway(Device):
 
     def emit(self, now):
         self.due_at = now + self.interval_s
-        return [{"uptime_s": int(now - self.booted_at), "connected_devices": max(0, self.peers - random.choice([0, 0, 1]))}]
+        return [
+            {"uptime_s": int(now - self.booted_at), "connected_devices": max(0, self.peers - random.choice([0, 0, 1]))}
+        ]
 
 
 DEVICE_TYPES: dict[str, type[Device]] = {cls.device_type: cls for cls in (TempSensor, RfidReader, CallButton, Gateway)}
@@ -164,7 +170,12 @@ def main() -> None:
     client.loop_start()
     log.info(
         "%d devices across %d sites %s -> mqtt://%s:%d, seq from %d",
-        len(devices), SITE_COUNT, dict(Counter(d.device_type for d in devices)), MQTT_HOST, MQTT_PORT, seq_start,
+        len(devices),
+        SITE_COUNT,
+        dict(Counter(d.device_type for d in devices)),
+        MQTT_HOST,
+        MQTT_PORT,
+        seq_start,
     )
 
     published: Counter[str] = Counter()
